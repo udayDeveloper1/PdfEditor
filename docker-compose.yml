@@ -1,0 +1,69 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: pdf_editor_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pdfeditor
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"  # External:Internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: pdf_editor_redis
+    ports:
+      - "6380:6379"  # External:Internal
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: pdf_editor_backend
+    ports:
+      - "5555:5000"  # External:Internal
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/pdfeditor
+      REDIS_HOST: redis
+      FLASK_ENV: development
+    volumes:
+      - ./backend:/app
+      - pdf_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: pdf_editor_frontend
+    ports:
+      - "3333:3000"  # External:Internal - Vite dev server
+    environment:
+      - VITE_API_URL=http://localhost:5555/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  pdf_uploads:
