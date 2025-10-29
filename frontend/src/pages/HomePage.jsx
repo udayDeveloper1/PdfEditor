@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Container, AppBar, Toolbar, Typography, Grid, Card, CardContent,
-  CardActions, Button, Box, Chip, Alert, Paper, Divider, Stack
+  Container, Typography, Grid, Card, CardContent,
+  Button, Box, Alert
 } from '@mui/material';
 import {
-  Upload, Folder, Merge, ContentCut, RotateRight, CloudUpload
+  Upload, Folder, Merge, ContentCut, RotateRight, CloudUpload, Opacity,
+  Lock, Compress, TextFields, Image, PictureAsPdf, Reorder
 } from '@mui/icons-material';
 import { uploadPDF, checkHealth } from '../services/api';
 
@@ -56,56 +57,90 @@ export default function HomePage() {
       title: 'Upload PDF',
       description: 'Upload a new PDF document to get started',
       icon: <Upload sx={{ fontSize: 40 }} />,
-      action: () => document.getElementById('file-upload').click()
+      action: () => document.getElementById('file-upload').click(),
+      category: 'basic'
     },
     {
       title: 'My Documents',
       description: 'View and manage your uploaded PDFs',
       icon: <Folder sx={{ fontSize: 40 }} />,
-      action: () => navigate('/documents')
+      action: () => navigate('/documents'),
+      category: 'basic'
     },
     {
       title: 'Merge PDFs',
       description: 'Combine multiple PDF files into one',
       icon: <Merge sx={{ fontSize: 40 }} />,
-      action: () => navigate('/merge')
+      action: () => navigate('/merge'),
+      category: 'basic'
     },
     {
       title: 'Split PDF',
       description: 'Extract specific pages from a PDF',
       icon: <ContentCut sx={{ fontSize: 40 }} />,
-      action: () => navigate('/split')
+      action: () => navigate('/split'),
+      category: 'basic'
     },
     {
       title: 'Rotate PDF',
       description: 'Rotate pages in your PDF document',
       icon: <RotateRight sx={{ fontSize: 40 }} />,
-      action: () => navigate('/rotate')
+      action: () => navigate('/rotate'),
+      category: 'basic'
+    },
+    {
+      title: 'Reorder Pages',
+      description: 'Rearrange pages in your PDF',
+      icon: <Reorder sx={{ fontSize: 40 }} />,
+      action: () => navigate('/reorder'),
+      category: 'basic'
+    },
+    {
+      title: 'Add Watermark',
+      description: 'Add text watermark to your PDF',
+      icon: <Opacity sx={{ fontSize: 40 }} />,
+      action: () => navigate('/watermark'),
+      category: 'advanced'
+    },
+    {
+      title: 'Encrypt PDF',
+      description: 'Protect your PDF with a password',
+      icon: <Lock sx={{ fontSize: 40 }} />,
+      action: () => navigate('/encrypt'),
+      category: 'advanced'
+    },
+    {
+      title: 'Compress PDF',
+      description: 'Reduce PDF file size',
+      icon: <Compress sx={{ fontSize: 40 }} />,
+      action: () => navigate('/compress'),
+      category: 'advanced'
+    },
+    {
+      title: 'OCR Extract',
+      description: 'Extract text from scanned PDFs',
+      icon: <TextFields sx={{ fontSize: 40 }} />,
+      action: () => navigate('/ocr'),
+      category: 'advanced'
+    },
+    {
+      title: 'PDF to Images',
+      description: 'Convert PDF pages to images',
+      icon: <Image sx={{ fontSize: 40 }} />,
+      action: () => navigate('/pdf-to-images'),
+      category: 'conversion'
+    },
+    {
+      title: 'Images to PDF',
+      description: 'Create PDF from multiple images',
+      icon: <PictureAsPdf sx={{ fontSize: 40 }} />,
+      action: () => navigate('/images-to-pdf'),
+      category: 'conversion'
     }
   ];
 
   return (
     <>
-      <AppBar position="static" elevation={0} sx={{ bgcolor: '#1a1a1a' }}>
-        <Toolbar sx={{ py: 1.5 }}>
-          <Typography variant="h5" component="div" sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: -0.5 }}>
-            PDF Editor
-          </Typography>
-          {healthStatus && (
-            <Chip
-              label={healthStatus.status}
-              size="small"
-              sx={{ 
-                bgcolor: healthStatus.status === 'healthy' ? '#22c55e' : '#ef4444',
-                color: 'white',
-                fontWeight: 600,
-                fontSize: '0.75rem'
-              }}
-            />
-          )}
-        </Toolbar>
-      </AppBar>
-
       <Box sx={{ 
         bgcolor: '#1a1a1a',
         py: 8,

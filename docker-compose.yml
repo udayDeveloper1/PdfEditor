@@ -37,15 +37,37 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/pdfeditor
       REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      JWT_SECRET_KEY: your-secret-key-change-in-production
       FLASK_ENV: development
     volumes:
       - ./backend:/app
       - pdf_uploads:/app/uploads
+      - pdf_temp:/app/temp
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: unless-stopped
+
+  celery_worker:
+    build: ./backend
+    container_name: pdf_editor_celery
+    command: celery -A app.celery worker --loglevel=info
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/pdfeditor
+      REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+      - pdf_uploads:/app/uploads
+      - pdf_temp:/app/temp
+    depends_on:
+      - backend
+      - redis
     restart: unless-stopped
 
   frontend:
@@ -67,3 +89,4 @@ volumes:
   postgres_data:
   redis_data:
   pdf_uploads:
+  pdf_temp:
